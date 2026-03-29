@@ -1,0 +1,40 @@
+{
+  "name": "anesthesia-preop-planner",
+  "productName": "Anesthesia PreOp Planner",
+  "version": "1.0.0",
+  "description": "AI-Powered Anesthesia Case Planner",
+  "main": "main.js",
+  "author": "z0syn",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac"
+  },
+  "build": {
+    "appId": "com.anesthesiaplanner.app",
+    "productName": "Anesthesia PreOp Planner",
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "assets/icon.png"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.1.3"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  }
+}

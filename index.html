@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Anesthesia Planner</title>
+<style>
+  body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; height: 100vh; overflow: hidden; background: #f4f4f9; }
+  .screen { position: fixed; inset: 0; background: white; padding: 40px; overflow-y: auto; display: none; }
+  
+  /* Top Bar */
+  .top-bar {
+    background: #2c3e50;
+    color: white;
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .top-bar h2 { margin: 0; font-size: 18px; }
+  .nav-btn { background: transparent; color: white; border: 1px solid white; padding: 5px 15px; cursor: pointer; border-radius: 4px; }
+  .nav-btn:hover { background: rgba(255,255,255,0.2); }
+
+  /* Sections */
+  .section { border: 1px solid #ddd; margin-bottom: 10px; border-radius: 5px; background: white; }
+  .section h3 { margin: 0; padding: 10px; background: #f8f9fa; cursor: pointer; font-size: 16px; border-bottom: 1px solid #eee; }
+  .section-content { padding: 15px; display: none; }
+  
+  /* Inputs */
+  textarea { width: 100%; min-height: 80px; box-sizing: border-box; margin-bottom: 10px; font-family: inherit; border: 1px solid #ccc; padding: 10px; border-radius: 4px; }
+  input[type="number"] { padding: 5px; width: 60px; }
+  input[type="text"] { padding: 5px; border: 1px solid #ccc; border-radius: 4px; }
+  
+  /* Document View */
+  #docView { 
+    border: 1px solid #ccc; 
+    padding: 40px; 
+    background: #fff; 
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    margin-top: 15px;
+    max-width: 850px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  
+  /* Disclaimer Box */
+  #disclaimer { background: #ffe9e9; padding: 15px; border: 2px solid red; margin-bottom: 15px; max-width: 800px; margin: 40px auto; border-radius: 8px; }
+
+  /* Buttons */
+  button { padding: 10px 20px; cursor: pointer; border: none; border-radius: 4px; font-size: 14px; transition: background 0.2s; }
+  .btn-primary { background: #007bff; color: white; }
+  .btn-primary:hover { background: #0056b3; }
+  .btn-success { background: #28a745; color: white; font-weight: bold; }
+  .btn-secondary { background: #6c757d; color: white; }
+
+  /* Footer */
+  .footer { 
+    margin-top: 30px; 
+    padding: 15px; 
+    border-top: 1px solid #eee; 
+    text-align: center; 
+    font-size: 12px; 
+    background: #fff5f5; 
+    color: #c0392b; 
+    font-weight: bold;
+    border: 1px solid #e74c3c;
+    border-radius: 4px;
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+
+<div id="disclaimerScreen" class="screen" style="z-index: 2000;">
+  <div id="disclaimer">
+    <strong>IMPORTANT — READ BEFORE USE:</strong><br><br>
+    This application uses <strong>artificial intelligence (AI)</strong> to assist with anesthesia planning.  
+    AI systems process entered information and may place sensitive data at risk if identifiable patient information is included.
+    <br><br>
+    <strong>Do NOT enter any patient-identifying information</strong> (name, date of birth, MRN, address, phone number, etc.) into this application.  
+    Any required identifiers must be added manually outside this tool.
+    <br><br>
+    Although safeguards are in place, <strong>the responsibility lies with the user</strong> to ensure that no protected health information (PHI) is entered.  
+    Entering identifiable patient information may constitute a <strong>HIPAA violation</strong>.
+    <br><br>
+    Use of AI features in this application requires the user to supply <strong>their own API key</strong>.  
+    The user is responsible for how their API key is stored and used, and for complying with institutional policies regarding external AI tools.
+    <br><br>
+    AI-generated content may contain errors, omissions, or hallucinated information.  
+    <strong>The entire anesthesia plan must be reviewed and verified by the clinician before use</strong> to ensure accuracy and appropriateness.
+    <br><br>
+    This tool is for educational and planning support only and is not a substitute for clinical judgment.
+    <br><br>
+    <button onclick="acceptDisclaimer()">I Understand</button>
+  </div>
+</div>
+
+<div id="optionsScreen" class="screen" style="z-index: 1500;">
+  <div style="max-width: 600px; margin: 0 auto;">
+    <h2>⚙ Application Options</h2>
+    <div class="section">
+      <h3>API Key Management</h3>
+      <div style="padding: 20px;">
+        <p>Enter your Google Gemini API Key below. It is stored locally on your device.</p>
+        <input type="password" id="optionsApiKey" placeholder="AIza..." style="width: 100%; padding: 10px; margin-bottom: 10px;">
+        <button class="btn-primary" onclick="saveOptionsKey()">Save Key</button>
+      </div>
+    </div>
+    <br>
+    <button class="btn-secondary" onclick="closeOptions()">← Back to App</button>
+  </div>
+</div>
+
+<div id="apiScreen" class="screen">
+  <h2>Enter Your Gemini API Key</h2>
+  <p>This app requires a free API key from Google AI Studio.</p>
+  <input type="password" id="apiKeyInput" placeholder="AIza..." style="width:400px; padding:10px;">
+  <br><br>
+  <button class="btn-primary" onclick="saveApiKeyInitial()">Save and Continue</button>
+</div>
+
+<div id="inputScreen" class="screen" style="padding: 0;">
+  <div class="top-bar">
+    <h2>Anesthesia Case Planner</h2>
+    <button class="nav-btn" onclick="showOptions()">Options</button>
+  </div>
+  
+  <div style="padding: 40px; max-width: 800px; margin: 0 auto;">
+    <div class="section">
+      <h3 onclick="document.querySelector('#inputContent').style.display='block'">📋 Bulk Patient Input</h3>
+      <div id="inputContent" class="section-content" style="display:block;">
+        <textarea id="bulkInput" placeholder="Paste unorganized patient notes here..." style="min-height: 200px;"></textarea>
+        <button id="generateBtn" class="btn-primary" style="width:100%; font-size: 18px;" onclick="buildAndShowPlan()">➜ Build Plan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="planScreen" class="screen" style="padding: 0;">
+  <div style="background: white; padding: 10px 20px; border-bottom: 1px solid #eee; display:flex; gap: 15px; align-items: center; position: sticky; top: 0; z-index: 100;">
+    <button class="btn-secondary" onclick="backToInput()">← Back</button>
+    <label style="cursor:pointer; font-weight:bold; color: #007bff;"><input type="checkbox" id="educationMode"> 🎓 Education Mode</label>
+    <label style="cursor:pointer;"><input type="checkbox" id="docViewToggle"> Document View</label>
+    <div style="flex-grow:1;"></div>
+    <button class="btn-success" onclick="copyPlan()">📋 Copy Full Plan</button>
+  </div>
+
+  <div style="padding: 20px; padding-bottom: 120px;">
+    <div id="docView"></div>
+
+    <div id="planContainer" style="display:none; margin-top: 20px; max-width: 900px; margin: 0 auto;">
+      
+      <div style="margin-bottom: 15px; padding: 10px; background: #f9f9f9; border: 1px solid #ddd; border-radius: 5px;">
+        <strong>Case:</strong> <input type="text" id="caseInput" placeholder="Case ID / Name" style="width: 200px;">
+      </div>
+
+      <div class="section"><h3>Summary</h3><div class="section-content" style="display:block;">
+        <h4>Case Summary</h4>
+        <textarea id="summary"></textarea>
+      </div></div>
+      
+      <div class="section">
+        <h3>History & METs</h3>
+        <div class="section-content" style="display:block;">
+          <h4>PMHx Overview</h4><textarea id="pmhx"></textarea>
+          <h4>Functional Status (METs)</h4><textarea id="mets"></textarea>
+          <h4>Anesthesia History</h4><textarea id="aneshx"></textarea>
+          <h4>Medications</h4><textarea id="meds"></textarea>
+          <h4>Allergies</h4><textarea id="allergies"></textarea>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Exam & Diagnostics</h3>
+        <div class="section-content" style="display:block;">
+          <h4>ASA Class</h4><input type="number" id="asa_score">
+          <br><br><h4>Physical Exam</h4><textarea id="exam"></textarea>
+          <h4>Labs</h4><textarea id="labs"></textarea>
+          <h4>Diagnostics</h4><textarea id="diagnostics"></textarea>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Anesthetic Plan</h3>
+        <div class="section-content" style="display:block;">
+          <h4>Anesthetic Type</h4><textarea id="anestheticType"></textarea>
+          <h4>Induction</h4><textarea id="induction"></textarea>
+          <h4>Airway</h4><textarea id="airway"></textarea>
+          <h4>Lines & Monitors</h4><textarea id="lines"></textarea>
+          <h4>Hemodynamics</h4><textarea id="hemodynamics"></textarea>
+          <h4>Pain</h4><textarea id="pain"></textarea>
+          <h4>PONV</h4><textarea id="ponv"></textarea>
+          <h4>Special</h4><textarea id="special"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      This tool is for educational purposes ONLY, and should not be used to guide (or as a substitute) for clinical judgement. All components of the plan should purely be viewed as possible considerations to assist with anesthesiology education. This is an AI tool that WILL make mistakes. Please extensively review all plan information. DO NOT include any identifiable patient information or PHI when submitting information to this tool, as this risks breaching patient confidentiality standards. The burden of safe use of this tool falls solely on the user.
+    </div>
+  </div>
+</div>
+
+<script src="renderer.js"></script>
+</body>
+</html>
